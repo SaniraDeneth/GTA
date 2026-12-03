@@ -360,7 +360,17 @@ export default function SubmissionsPage() {
 
               {/* Action Links & Dossier Button */}
               <div className="pt-4 border-t border-white/5 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {sub.driveUrl && (
+                    <a
+                      href={sub.driveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1.5 rounded-lg bg-[#00e5ff]/15 hover:bg-[#00e5ff]/25 border border-[#00e5ff]/40 text-[#00e5ff] text-xs font-bold tracking-wider flex items-center gap-1 transition-colors"
+                    >
+                      <span>Drive Folder</span>
+                    </a>
+                  )}
                   {sub.playableUrl && (
                     <a
                       href={sub.playableUrl}
@@ -371,7 +381,7 @@ export default function SubmissionsPage() {
                       <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                       </svg>
-                      <span>Play Demo</span>
+                      <span>Packaged Game</span>
                     </a>
                   )}
                   {sub.repoUrl && (
@@ -568,7 +578,24 @@ export default function SubmissionsPage() {
                 <h4 className="text-xs font-bold uppercase tracking-wider text-[#9aa7c1] font-['Orbitron',sans-serif] mb-2">
                   Project Artifacts & Links
                 </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {selectedSubmission.driveUrl ? (
+                    <a
+                      href={selectedSubmission.driveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-3 rounded-xl bg-[#00e5ff]/10 border border-[#00e5ff]/30 hover:border-[#00e5ff] text-[#00e5ff] block transition-all"
+                    >
+                      <div className="text-[10px] uppercase font-bold text-[#9aa7c1]">Google Drive</div>
+                      <div className="text-sm font-bold truncate mt-0.5">Drive Folder &rarr;</div>
+                    </a>
+                  ) : (
+                    <div className="p-3 rounded-xl bg-white/5 border border-white/5 text-[#9aa7c1] block">
+                      <div className="text-[10px] uppercase font-bold">Google Drive</div>
+                      <div className="text-xs italic mt-0.5">None provided</div>
+                    </div>
+                  )}
+
                   {selectedSubmission.playableUrl ? (
                     <a
                       href={selectedSubmission.playableUrl}
@@ -576,29 +603,12 @@ export default function SubmissionsPage() {
                       rel="noopener noreferrer"
                       className="p-3 rounded-xl bg-[#ff2bd6]/10 border border-[#ff2bd6]/30 hover:border-[#ff2bd6] text-[#ff2bd6] block transition-all"
                     >
-                      <div className="text-[10px] uppercase font-bold text-[#9aa7c1]">Playable Build</div>
-                      <div className="text-sm font-bold truncate mt-0.5">Live Demo &rarr;</div>
+                      <div className="text-[10px] uppercase font-bold text-[#9aa7c1]">Packaged Game</div>
+                      <div className="text-sm font-bold truncate mt-0.5">Playable Build &rarr;</div>
                     </a>
                   ) : (
                     <div className="p-3 rounded-xl bg-white/5 border border-white/5 text-[#9aa7c1] block">
-                      <div className="text-[10px] uppercase font-bold">Playable Build</div>
-                      <div className="text-xs italic mt-0.5">None provided</div>
-                    </div>
-                  )}
-
-                  {selectedSubmission.repoUrl ? (
-                    <a
-                      href={selectedSubmission.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-3 rounded-xl bg-[#00e5ff]/10 border border-[#00e5ff]/30 hover:border-[#00e5ff] text-[#00e5ff] block transition-all"
-                    >
-                      <div className="text-[10px] uppercase font-bold text-[#9aa7c1]">Source Code</div>
-                      <div className="text-sm font-bold truncate mt-0.5">GitHub Repo &rarr;</div>
-                    </a>
-                  ) : (
-                    <div className="p-3 rounded-xl bg-white/5 border border-white/5 text-[#9aa7c1] block">
-                      <div className="text-[10px] uppercase font-bold">Source Code</div>
+                      <div className="text-[10px] uppercase font-bold">Packaged Game</div>
                       <div className="text-xs italic mt-0.5">None provided</div>
                     </div>
                   )}
@@ -610,13 +620,64 @@ export default function SubmissionsPage() {
                       rel="noopener noreferrer"
                       className="p-3 rounded-xl bg-[#8b3dff]/10 border border-[#8b3dff]/30 hover:border-[#8b3dff] text-[#8b3dff] block transition-all"
                     >
-                      <div className="text-[10px] uppercase font-bold text-[#9aa7c1]">Walkthrough</div>
+                      <div className="text-[10px] uppercase font-bold text-[#9aa7c1]">5-Min Gameplay</div>
                       <div className="text-sm font-bold truncate mt-0.5">Video Link &rarr;</div>
                     </a>
                   ) : (
                     <div className="p-3 rounded-xl bg-white/5 border border-white/5 text-[#9aa7c1] block">
-                      <div className="text-[10px] uppercase font-bold">Walkthrough</div>
+                      <div className="text-[10px] uppercase font-bold">5-Min Gameplay</div>
                       <div className="text-xs italic mt-0.5">No video supplied</div>
+                    </div>
+                  )}
+
+                  {selectedSubmission.documentUrl ? (
+                    <a
+                      href={selectedSubmission.documentUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-3 rounded-xl bg-[#00e5ff]/10 border border-[#00e5ff]/30 hover:border-[#00e5ff] text-[#00e5ff] block transition-all"
+                    >
+                      <div className="text-[10px] uppercase font-bold text-[#9aa7c1]">Supporting Doc</div>
+                      <div className="text-sm font-bold truncate mt-0.5">Open Document &rarr;</div>
+                    </a>
+                  ) : (
+                    <div className="p-3 rounded-xl bg-white/5 border border-white/5 text-[#9aa7c1] block">
+                      <div className="text-[10px] uppercase font-bold">Supporting Doc</div>
+                      <div className="text-xs italic mt-0.5">None provided</div>
+                    </div>
+                  )}
+
+                  {selectedSubmission.projectUrl ? (
+                    <a
+                      href={selectedSubmission.projectUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-3 rounded-xl bg-[#ff2bd6]/10 border border-[#ff2bd6]/30 hover:border-[#ff2bd6] text-[#ff2bd6] block transition-all"
+                    >
+                      <div className="text-[10px] uppercase font-bold text-[#9aa7c1]">Game Project</div>
+                      <div className="text-sm font-bold truncate mt-0.5">UE5 / Unity Files &rarr;</div>
+                    </a>
+                  ) : (
+                    <div className="p-3 rounded-xl bg-white/5 border border-white/5 text-[#9aa7c1] block">
+                      <div className="text-[10px] uppercase font-bold">Game Project</div>
+                      <div className="text-xs italic mt-0.5">None provided</div>
+                    </div>
+                  )}
+
+                  {selectedSubmission.repoUrl ? (
+                    <a
+                      href={selectedSubmission.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-3 rounded-xl bg-white/5 border border-white/15 hover:border-white/40 text-white block transition-all"
+                    >
+                      <div className="text-[10px] uppercase font-bold text-[#9aa7c1]">GitHub (Optional)</div>
+                      <div className="text-sm font-bold truncate mt-0.5">GitHub Repo &rarr;</div>
+                    </a>
+                  ) : (
+                    <div className="p-3 rounded-xl bg-white/5 border border-white/5 text-[#9aa7c1] block">
+                      <div className="text-[10px] uppercase font-bold">GitHub (Optional)</div>
+                      <div className="text-xs italic mt-0.5">Not provided</div>
                     </div>
                   )}
                 </div>

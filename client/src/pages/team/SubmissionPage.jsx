@@ -10,10 +10,55 @@ import useEventSettings from "../../hooks/useEventSettings.js";
 const emptyGame = {
   title: "",
   description: "",
-  repoUrl: "",
+  driveUrl: "",
   playableUrl: "",
   videoUrl: "",
+  documentUrl: "",
+  projectUrl: "",
+  repoUrl: "",
 };
+
+const REQUIRED_DELIVERABLES = [
+  {
+    item: "Packaged game",
+    description:
+      "Complete offline playable packaged game/build, including necessary files and launch instructions.",
+  },
+  {
+    item: "Pre-recorded gameplay video",
+    description:
+      "A 5-minute gameplay recording showing the actual submitted game and its key features.",
+  },
+  {
+    item: "Supporting document",
+    description:
+      "A concise document covering game overview, controls, setup, technical features, known limitations, team contributions, and organizer-provided / self-sourced assets and AI usage.",
+  },
+  {
+    item: "Complete game project",
+    description:
+      "Full Unreal Engine project files (or the corresponding complete Unity project if Unity is the chosen permitted engine).",
+  },
+  {
+    item: "Google Drive link",
+    description:
+      "One accessible folder link containing all required deliverables. Check sharing permissions before submitting.",
+  },
+];
+
+function mapSubmissionToForm(submission) {
+  if (!submission) return { ...emptyGame };
+  return {
+    title: submission.title || "",
+    description: submission.description || "",
+    driveUrl: submission.driveUrl || "",
+    playableUrl: submission.playableUrl || "",
+    videoUrl: submission.videoUrl || "",
+    documentUrl: submission.documentUrl || "",
+    projectUrl: submission.projectUrl || "",
+    repoUrl: submission.repoUrl || "",
+  };
+}
 
 export default function SubmissionPage() {
   const { user } = useAuth();
@@ -53,17 +98,7 @@ export default function SubmissionPage() {
         }
         const submission = response.data;
         setSavedGame(submission || null);
-        setGame(
-          submission
-            ? {
-                title: submission.title || "",
-                description: submission.description || "",
-                repoUrl: submission.repoUrl || "",
-                playableUrl: submission.playableUrl || "",
-                videoUrl: submission.videoUrl || "",
-              }
-            : { ...emptyGame }
-        );
+        setGame(mapSubmissionToForm(submission));
         setRegistrationStatus(actualStatus);
         setTeam(
           teamData
@@ -130,29 +165,36 @@ export default function SubmissionPage() {
       nextErrors.description = "Please enter your game description.";
     }
 
-    if (!game.repoUrl.trim()) {
-      nextErrors.repoUrl = "Please enter your GitHub repository URL.";
-    } else {
+    const requiredLinks = [
+      ["driveUrl", "Google Drive folder link"],
+      ["playableUrl", "Packaged game link"],
+      ["videoUrl", "Pre-recorded gameplay video link"],
+      ["documentUrl", "Supporting document link"],
+      ["projectUrl", "Complete game project link"],
+    ];
+
+    for (const [key, label] of requiredLinks) {
+      const value = (game[key] || "").trim();
+      if (!value) {
+        nextErrors[key] = `Please enter your ${label}.`;
+      } else if (!isValidUrl(value)) {
+        nextErrors[key] = `Please enter a valid ${label} (http:// or https://).`;
+      }
+    }
+
+    if (game.repoUrl.trim()) {
       try {
         const url = new URL(game.repoUrl.trim());
-
         if (
           url.hostname !== "github.com" ||
-          !["http:", "https:"].includes(url.protocol)
+          !["http:", "https:"].includes(url.protocol) ||
+          url.pathname.split("/").filter(Boolean).length < 2
         ) {
           nextErrors.repoUrl = "Please enter a valid GitHub repository link.";
         }
       } catch {
         nextErrors.repoUrl = "Please enter a valid GitHub URL.";
       }
-    }
-
-    if (game.playableUrl.trim() && !isValidUrl(game.playableUrl.trim())) {
-      nextErrors.playableUrl = "Please enter a valid playable game URL.";
-    }
-
-    if (game.videoUrl.trim() && !isValidUrl(game.videoUrl.trim())) {
-      nextErrors.videoUrl = "Please enter a valid demo video URL.";
     }
 
     setErrors(nextErrors);
@@ -188,13 +230,7 @@ export default function SubmissionPage() {
       const submission = response.data;
 
       setSavedGame(submission);
-      setGame({
-        title: submission.title || "",
-        description: submission.description || "",
-        repoUrl: submission.repoUrl || "",
-        playableUrl: submission.playableUrl || "",
-        videoUrl: submission.videoUrl || "",
-      });
+      setGame(mapSubmissionToForm(submission));
 
       setIsEditing(false);
       setErrors({});
@@ -217,13 +253,7 @@ export default function SubmissionPage() {
       return;
     }
 
-    setGame({
-      title: savedGame.title || "",
-      description: savedGame.description || "",
-      repoUrl: savedGame.repoUrl || "",
-      playableUrl: savedGame.playableUrl || "",
-      videoUrl: savedGame.videoUrl || "",
-    });
+    setGame(mapSubmissionToForm(savedGame));
 
     setErrors({});
     setMessage("");
@@ -231,17 +261,7 @@ export default function SubmissionPage() {
   }
 
   function handleCancel() {
-    if (savedGame) {
-      setGame({
-        title: savedGame.title || "",
-        description: savedGame.description || "",
-        repoUrl: savedGame.repoUrl || "",
-        playableUrl: savedGame.playableUrl || "",
-        videoUrl: savedGame.videoUrl || "",
-      });
-    } else {
-      setGame(emptyGame);
-    }
+    setGame(mapSubmissionToForm(savedGame));
 
     setErrors({});
     setMessage("");
@@ -332,9 +352,43 @@ export default function SubmissionPage() {
           GAME <span className="text-[#00e5ff]">SUBMISSION</span>
         </h1>
         <p className="mt-2 text-sm sm:text-base text-[#a7a6b8] max-w-2xl leading-relaxed">
-          Bring your creativity to life. Submit your game and showcase what your team has built to the judges and community.
+          Each team must upload all items below to a Google Drive folder and share the folder link with the organizing committee by the official deadline. GitHub repository link is optional; all other deliverable links are mandatory.
         </p>
       </div>
+
+      {/* Required Deliverables Table */}
+      <section className="rounded-2xl border border-[#8b3dff]/30 bg-gradient-to-b from-[#141025]/90 to-[#0c0b19]/95 p-5 sm:p-6 shadow-xl backdrop-blur-md">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 className="font-display text-base sm:text-lg font-bold text-[#f6f4fc]">
+            Required Drive Deliverables
+          </h2>
+          <span className="text-xs font-bold uppercase tracking-wider text-[#00e5ff]">
+            Check sharing permissions before submitting
+          </span>
+        </div>
+        <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#070714]/70">
+          <table className="w-full text-left text-sm border-collapse min-w-[520px]">
+            <thead>
+              <tr className="border-b border-white/10 bg-white/[0.03] font-display text-[11px] uppercase tracking-wider text-[#00e5ff]">
+                <th className="py-3 px-4 w-52">Required Item</th>
+                <th className="py-3 px-4">Description</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {REQUIRED_DELIVERABLES.map((row) => (
+                <tr key={row.item} className="hover:bg-white/[0.02]">
+                  <td className="py-3 px-4 font-bold text-[#f6f4fc] align-top whitespace-nowrap">
+                    {row.item}
+                  </td>
+                  <td className="py-3 px-4 text-[#cac7e0] leading-relaxed">
+                    {row.description}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {/* Registration pending message */}
       {isOpen && registrationStatus !== "approved" && (
@@ -453,77 +507,83 @@ export default function SubmissionPage() {
                 )}
               </div>
 
-              <div>
-                <label
-                  htmlFor="game-repo"
-                  className="block text-xs font-bold uppercase tracking-wider text-[#a7a6b8] mb-1.5"
-                >
-                  GitHub Repository URL <span className="text-[#ff2bd6]">*</span>
-                </label>
-                <input
-                  id="game-repo"
-                  type="url"
-                  name="repoUrl"
-                  value={game.repoUrl}
-                  onChange={handleChange}
-                  placeholder="https://github.com/your-team/game"
-                  className={`w-full rounded-lg bg-[#070714] border px-3.5 py-2.5 font-body text-base text-[#f6f4fc] placeholder-white/30 transition focus:outline-none focus:border-[#00e5ff] focus:ring-1 focus:ring-[#00e5ff]/40 ${
-                    errors.repoUrl ? "border-red-500/70" : "border-white/15"
-                  }`}
-                />
-                {errors.repoUrl && (
-                  <p className="mt-1.5 text-xs font-semibold text-red-400">{errors.repoUrl}</p>
-                )}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="game-playable"
-                  className="block text-xs font-bold uppercase tracking-wider text-[#a7a6b8] mb-1.5"
-                >
-                  Playable Game URL (Optional)
-                </label>
-                <input
-                  id="game-playable"
-                  type="url"
-                  name="playableUrl"
-                  value={game.playableUrl}
-                  onChange={handleChange}
-                  placeholder="https://your-game-link.com"
-                  className={`w-full rounded-lg bg-[#070714] border px-3.5 py-2.5 font-body text-base text-[#f6f4fc] placeholder-white/30 transition focus:outline-none focus:border-[#00e5ff] focus:ring-1 focus:ring-[#00e5ff]/40 ${
-                    errors.playableUrl ? "border-red-500/70" : "border-white/15"
-                  }`}
-                />
-                {errors.playableUrl && (
-                  <p className="mt-1.5 text-xs font-semibold text-red-400">{errors.playableUrl}</p>
-                )}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="game-video"
-                  className="block text-xs font-bold uppercase tracking-wider text-[#a7a6b8] mb-1.5"
-                >
-                  Demo Video URL (Optional)
-                </label>
-                <input
-                  id="game-video"
-                  type="url"
-                  name="videoUrl"
-                  value={game.videoUrl}
-                  onChange={handleChange}
-                  placeholder="https://youtube.com/your-demo"
-                  className={`w-full rounded-lg bg-[#070714] border px-3.5 py-2.5 font-body text-base text-[#f6f4fc] placeholder-white/30 transition focus:outline-none focus:border-[#00e5ff] focus:ring-1 focus:ring-[#00e5ff]/40 ${
-                    errors.videoUrl ? "border-red-500/70" : "border-white/15"
-                  }`}
-                />
-                {errors.videoUrl && (
-                  <p className="mt-1.5 text-xs font-semibold text-red-400">{errors.videoUrl}</p>
-                )}
-                <p className="mt-1.5 text-xs text-[#a7a6b8]">
-                  You can provide a YouTube or other accessible video link.
-                </p>
-              </div>
+              {[
+                {
+                  id: "game-drive",
+                  name: "driveUrl",
+                  label: "Google Drive Folder Link",
+                  required: true,
+                  placeholder: "https://drive.google.com/drive/folders/...",
+                  help: "One accessible folder link containing all required deliverables. Check sharing permissions before submitting.",
+                },
+                {
+                  id: "game-playable",
+                  name: "playableUrl",
+                  label: "Packaged Game Link",
+                  required: true,
+                  placeholder: "https://drive.google.com/...",
+                  help: "Complete offline playable packaged game/build, including necessary files and launch instructions.",
+                },
+                {
+                  id: "game-video",
+                  name: "videoUrl",
+                  label: "Pre-recorded Gameplay Video Link",
+                  required: true,
+                  placeholder: "https://drive.google.com/...",
+                  help: "A 5-minute gameplay recording showing the actual submitted game and its key features.",
+                },
+                {
+                  id: "game-document",
+                  name: "documentUrl",
+                  label: "Supporting Document Link",
+                  required: true,
+                  placeholder: "https://drive.google.com/...",
+                  help: "Concise document covering game overview, controls, setup, technical features, known limitations, team contributions, assets, and AI usage.",
+                },
+                {
+                  id: "game-project",
+                  name: "projectUrl",
+                  label: "Complete Game Project Link",
+                  required: true,
+                  placeholder: "https://drive.google.com/...",
+                  help: "Full Unreal Engine project files (or the corresponding complete Unity project if Unity is used).",
+                },
+                {
+                  id: "game-repo",
+                  name: "repoUrl",
+                  label: "GitHub Repository URL (Optional)",
+                  required: false,
+                  placeholder: "https://github.com/your-team/game",
+                  help: "Optional. Provide your GitHub repository link if your team uses GitHub.",
+                },
+              ].map((field) => (
+                <div key={field.name}>
+                  <label
+                    htmlFor={field.id}
+                    className="block text-xs font-bold uppercase tracking-wider text-[#a7a6b8] mb-1.5"
+                  >
+                    {field.label}{" "}
+                    {field.required && <span className="text-[#ff2bd6]">*</span>}
+                  </label>
+                  <input
+                    id={field.id}
+                    type="url"
+                    name={field.name}
+                    value={game[field.name]}
+                    onChange={handleChange}
+                    placeholder={field.placeholder}
+                    className={`w-full rounded-lg bg-[#070714] border px-3.5 py-2.5 font-body text-base text-[#f6f4fc] placeholder-white/30 transition focus:outline-none focus:border-[#00e5ff] focus:ring-1 focus:ring-[#00e5ff]/40 ${
+                      errors[field.name] ? "border-red-500/70" : "border-white/15"
+                    }`}
+                  />
+                  {errors[field.name] && (
+                    <p className="mt-1.5 text-xs font-semibold text-red-400">
+                      {errors[field.name]}
+                    </p>
+                  )}
+                  <p className="mt-1.5 text-xs text-[#a7a6b8]">{field.help}</p>
+                </div>
+              ))}
 
               <div className="pt-4 border-t border-white/10 flex flex-wrap items-center gap-3">
                 <button
@@ -558,36 +618,24 @@ export default function SubmissionPage() {
               <div className="space-y-3">
                 <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3.5 flex items-start gap-3.5">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-lg">
+                    📁
+                  </div>
+                  <div>
+                    <strong className="text-sm font-bold text-[#f6f4fc] block">Google Drive Folder</strong>
+                    <p className="text-xs text-[#a7a6b8] mt-0.5 leading-relaxed">
+                      Upload all required items into one accessible Drive folder and verify sharing permissions.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3.5 flex items-start gap-3.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-lg">
                     🎮
                   </div>
                   <div>
-                    <strong className="text-sm font-bold text-[#f6f4fc] block">Original Game</strong>
+                    <strong className="text-sm font-bold text-[#f6f4fc] block">Packaged Game &amp; Project</strong>
                     <p className="text-xs text-[#a7a6b8] mt-0.5 leading-relaxed">
-                      Submit your team's own completed game project.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3.5 flex items-start gap-3.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-lg">
-                    💻
-                  </div>
-                  <div>
-                    <strong className="text-sm font-bold text-[#f6f4fc] block">GitHub Repository</strong>
-                    <p className="text-xs text-[#a7a6b8] mt-0.5 leading-relaxed">
-                      Make sure your repository link is accessible.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3.5 flex items-start gap-3.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-lg">
-                    🚀
-                  </div>
-                  <div>
-                    <strong className="text-sm font-bold text-[#f6f4fc] block">Playable Link</strong>
-                    <p className="text-xs text-[#a7a6b8] mt-0.5 leading-relaxed">
-                      Provide a working link so judges can test your game.
+                      Include the offline playable build with launch instructions plus the complete UE5 or Unity project.
                     </p>
                   </div>
                 </div>
@@ -597,9 +645,21 @@ export default function SubmissionPage() {
                     🎥
                   </div>
                   <div>
-                    <strong className="text-sm font-bold text-[#f6f4fc] block">Demo Video</strong>
+                    <strong className="text-sm font-bold text-[#f6f4fc] block">5-Min Gameplay &amp; Docs</strong>
                     <p className="text-xs text-[#a7a6b8] mt-0.5 leading-relaxed">
-                      Include a demonstration video if available.
+                      Provide the 5-minute gameplay recording and supporting document covering assets and AI usage.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3.5 flex items-start gap-3.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-lg">
+                    💻
+                  </div>
+                  <div>
+                    <strong className="text-sm font-bold text-[#f6f4fc] block">GitHub (Optional)</strong>
+                    <p className="text-xs text-[#a7a6b8] mt-0.5 leading-relaxed">
+                      GitHub repository link is optional; all Drive deliverable links above are mandatory.
                     </p>
                   </div>
                 </div>
@@ -610,7 +670,7 @@ export default function SubmissionPage() {
               <strong className="font-display text-xs tracking-wider text-[#00e5ff] block mb-1">
                 ✦ PRO TIP
               </strong>
-              Check all your links before submitting. Make sure your game is ready for the judges!
+              Set your Google Drive folder access to &ldquo;Anyone with the link can view&rdquo; and test every link in an incognito window before submitting.
             </div>
           </aside>
         </div>
@@ -647,55 +707,35 @@ export default function SubmissionPage() {
               </div>
 
               <div className="space-y-3 pt-2">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 rounded-xl border border-white/10 bg-white/[0.02]">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#a7a6b8]">
-                    GitHub Repository
-                  </span>
-                  <a
-                    href={savedGame.repoUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-sm font-mono text-[#00e5ff] hover:underline break-all"
+                {[
+                  { label: "Google Drive Folder", url: savedGame.driveUrl },
+                  { label: "Packaged Game", url: savedGame.playableUrl },
+                  { label: "Pre-recorded Gameplay Video", url: savedGame.videoUrl },
+                  { label: "Supporting Document", url: savedGame.documentUrl },
+                  { label: "Complete Game Project", url: savedGame.projectUrl },
+                  { label: "GitHub Repository (Optional)", url: savedGame.repoUrl },
+                ].map((item) => (
+                  <div
+                    key={item.label}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 rounded-xl border border-white/10 bg-white/[0.02]"
                   >
-                    {savedGame.repoUrl}
-                  </a>
-                </div>
-
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 rounded-xl border border-white/10 bg-white/[0.02]">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#a7a6b8]">
-                    Playable Game
-                  </span>
-                  {savedGame.playableUrl ? (
-                    <a
-                      href={savedGame.playableUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-sm font-mono text-[#00e5ff] hover:underline break-all"
-                    >
-                      {savedGame.playableUrl}
-                    </a>
-                  ) : (
-                    <span className="text-sm text-[#a7a6b8] italic">Not provided</span>
-                  )}
-                </div>
-
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 rounded-xl border border-white/10 bg-white/[0.02]">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#a7a6b8]">
-                    Demo Video
-                  </span>
-                  {savedGame.videoUrl ? (
-                    <a
-                      href={savedGame.videoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-sm font-mono text-[#00e5ff] hover:underline break-all"
-                    >
-                      {savedGame.videoUrl}
-                    </a>
-                  ) : (
-                    <span className="text-sm text-[#a7a6b8] italic">Not provided</span>
-                  )}
-                </div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#a7a6b8]">
+                      {item.label}
+                    </span>
+                    {item.url ? (
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-sm font-mono text-[#00e5ff] hover:underline break-all"
+                      >
+                        {item.url}
+                      </a>
+                    ) : (
+                      <span className="text-sm text-[#a7a6b8] italic">Not provided</span>
+                    )}
+                  </div>
+                ))}
               </div>
 
               {message && (
@@ -716,7 +756,7 @@ export default function SubmissionPage() {
                 No Game Submission Yet
               </h2>
               <p className="mt-2 text-sm text-[#a7a6b8] max-w-md mx-auto">
-                Your team has not submitted a game yet. When you are ready, submit your game link and repository below.
+                Your team has not submitted a game yet. When you are ready, submit your Google Drive folder and deliverable links below.
               </p>
 
               {isOpen && registrationStatus === "approved" && (
