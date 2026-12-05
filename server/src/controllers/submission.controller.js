@@ -4,7 +4,77 @@ import Submission from '../models/Submission.js';
 import Registration from '../models/Registration.js';
 import EventSettings from '../models/EventSettings.js';
 
-// Get the logged-in team's submission
+function isValidHttpUrl(value) {
+  try {
+    const parsed = new URL(value);
+    return ['http:', 'https:'].includes(parsed.protocol);
+  } catch {
+    return false;
+  }
+}
+
+export function validateSubmissionInput(body = {}) {
+  const title = typeof body.title === 'string' ? body.title.trim() : '';
+  const description = typeof body.description === 'string' ? body.description.trim() : '';
+  const driveUrl = typeof body.driveUrl === 'string' ? body.driveUrl.trim() : '';
+  const playableUrl = typeof body.playableUrl === 'string' ? body.playableUrl.trim() : '';
+  const videoUrl = typeof body.videoUrl === 'string' ? body.videoUrl.trim() : '';
+  const documentUrl = typeof body.documentUrl === 'string' ? body.documentUrl.trim() : '';
+  const projectUrl = typeof body.projectUrl === 'string' ? body.projectUrl.trim() : '';
+  const repoUrl = typeof body.repoUrl === 'string' ? body.repoUrl.trim() : '';
+
+  const fields = {};
+
+  if (!title) fields.title = 'Please enter your game title.';
+  if (!description) fields.description = 'Please enter your game description.';
+
+  const requiredLinks = [
+    ['driveUrl', driveUrl, 'Google Drive folder link'],
+    ['playableUrl', playableUrl, 'Packaged game link'],
+    ['videoUrl', videoUrl, 'Pre-recorded gameplay video link'],
+    ['documentUrl', documentUrl, 'Supporting document link'],
+    ['projectUrl', projectUrl, 'Complete game project link'],
+  ];
+
+  for (const [key, value, label] of requiredLinks) {
+    if (!value) {
+      fields[key] = `Please enter your ${label}.`;
+    } else if (!isValidHttpUrl(value)) {
+      fields[key] = `Please enter a valid ${label} (http:// or https://).`;
+    }
+  }
+
+  if (repoUrl) {
+    let validGitHub = false;
+    try {
+      const parsedRepoUrl = new URL(repoUrl);
+      validGitHub =
+        ['http:', 'https:'].includes(parsedRepoUrl.protocol) &&
+        parsedRepoUrl.hostname === 'github.com' &&
+        parsedRepoUrl.pathname.split('/').filter(Boolean).length >= 2;
+    } catch {
+      validGitHub = false;
+    }
+    if (!validGitHub) {
+      fields.repoUrl = 'Please provide a valid GitHub repository URL.';
+    }
+  }
+
+  return {
+    valid: Object.keys(fields).length === 0,
+    fields,
+    data: {
+      title,
+      description,
+      driveUrl,
+      playableUrl,
+      videoUrl,
+      documentUrl,
+      projectUrl,
+      repoUrl,
+    },
+  };
+}
 export async function getSubmission(req, res, next) {
   try {
     const teamId = req.user?.teamId;
@@ -92,55 +162,42 @@ const closesAt = settings.milestones?.submissionClosesAt;
         }
       });
     }
-      const { title, description, repoUrl, playableUrl, videoUrl } = req.body;
-    // Check required fields
-    if (!title?.trim() || !description?.trim() || !repoUrl?.trim()) {
+    const validation = validateSubmissionInput(req.body);
+    if (!validation.valid) {
+      const firstError = Object.values(validation.fields)[0] || 'Please correct the highlighted fields.';
       return res.status(400).json({
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: 'Title, description and GitHub repository URL are required.'
-        }
+          message: firstError,
+          fields: validation.fields,
+        },
       });
     }
 
-    // Validate GitHub repository URL
-    let parsedRepoUrl;
+    const {
+      title,
+      description,
+      driveUrl,
+      playableUrl,
+      videoUrl,
+      documentUrl,
+      projectUrl,
+      repoUrl,
+    } = validation.data;
 
-    try {
-      parsedRepoUrl = new URL(repoUrl.trim());
-    } catch {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'INVALID_GITHUB_URL',
-          message: 'Please provide a valid GitHub repository URL.'
-        }
-      });
-    }
-
-    if (
-      !['http:', 'https:'].includes(parsedRepoUrl.protocol) ||
-      parsedRepoUrl.hostname !== 'github.com' ||
-      parsedRepoUrl.pathname.split('/').filter(Boolean).length < 2
-    ) {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'INVALID_GITHUB_URL',
-          message: 'Please provide a valid GitHub repository URL.'
-        }
-      });
-    }
     const submission = await Submission.findOneAndUpdate(
       { teamId },
       {
         $set: {
           title,
           description,
-          repoUrl,
+          driveUrl,
           playableUrl,
           videoUrl,
+          documentUrl,
+          projectUrl,
+          repoUrl,
           submittedAt: now
         }
       },
