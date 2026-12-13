@@ -11,6 +11,7 @@ export function getAgenda(settings) {
 }
 
 export function hasSponsors(settings) { return Boolean(settings?.sponsors?.length); }
+export function hasFinalists(settings) { return Boolean(settings?.finalists?.length); }
 export function eventEnd(settings) {
   const agenda = getAgenda(settings);
   return agenda.length ? Math.max(...agenda.map(entry => Number.isFinite(entry.endTime) ? entry.endTime : entry.time)) : NaN;

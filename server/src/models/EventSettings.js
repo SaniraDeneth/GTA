@@ -11,6 +11,11 @@ const sponsorSchema = new mongoose.Schema({
   id: { type: String, required: true }, name: { type: String, required: true }, category: String,
   logoUrl: String, websiteUrl: String, published: { type: Boolean, default: false }, order: Number,
 }, { _id: false });
+const finalistSchema = new mongoose.Schema({
+  id: { type: String, required: true }, teamName: { type: String, required: true },
+  university: { type: String, required: true }, projectTitle: String,
+  published: { type: Boolean, default: false }, order: Number,
+}, { _id: false });
 
 const eventSettingsSchema = new mongoose.Schema(
   {
@@ -20,6 +25,7 @@ const eventSettingsSchema = new mongoose.Schema(
     },
     agenda: { type: [agendaSchema], default: undefined },
     sponsors: { type: [sponsorSchema], default: [] },
+    finalists: { type: [finalistSchema], default: [] },
     event: {
       name: { type: String, default: DEFAULT_EVENT.name },
       venue: { type: String, default: DEFAULT_EVENT.venue },

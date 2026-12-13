@@ -7,7 +7,7 @@ import { validateMilestonesChronology } from '../utils/dates.js';
 import { httpError } from '../middleware/error.js';
 import { getEffectiveGates } from '../services/gates.js';
 import { getSlipPath } from '../services/storage.js';
-import { resolveAgenda, validateAgenda, validateSponsors, validateEvent } from '../services/eventContent.js';
+import { resolveAgenda, validateAgenda, validateSponsors, validateFinalists, validateEvent } from '../services/eventContent.js';
 import { DEFAULT_AGENDA, DEFAULT_MILESTONES, DEFAULT_EVENT } from '../config/eventDefaults.js';
 
 function adminSettings(settings) {
@@ -106,7 +106,7 @@ export async function getAdminSettings(_req, res, next) {
  */
 export async function updateAdminSettings(req, res, next) {
   try {
-    const { milestones, registrationMode, submissionMode, agenda, sponsors, event, submissionOpensAt } = req.body || {};
+    const { milestones, registrationMode, submissionMode, agenda, sponsors, finalists, event, submissionOpensAt } = req.body || {};
 
     if (registrationMode !== undefined && !ALLOWED_MODES.includes(registrationMode)) {
       return res.status(400).json({
@@ -133,6 +133,7 @@ export async function updateAdminSettings(req, res, next) {
     if (agenda !== undefined && milestones !== undefined) throw httpError(400, 'INVALID_CONTENT', 'Save linked agenda dates or milestone dates, not both in one request.');
     // Validate the whole request before changing the document.
     const nextSponsors = sponsors === undefined ? undefined : validateSponsors(sponsors);
+    const nextFinalists = finalists === undefined ? undefined : validateFinalists(finalists);
     const nextEvent = event === undefined ? undefined : validateEvent(event);
     let nextAgenda;
     let nextMilestones;
@@ -174,6 +175,7 @@ export async function updateAdminSettings(req, res, next) {
     if (resolved.some(entry => entry.endsAt && new Date(entry.endsAt) <= new Date(entry.startsAt))) throw httpError(400, 'INVALID_CONTENT', 'An agenda event must end after it starts. Update the linked start and end together.');
     if (nextAgenda !== undefined) settings.agenda = nextAgenda;
     if (nextSponsors !== undefined) settings.sponsors = nextSponsors;
+    if (nextFinalists !== undefined) settings.finalists = nextFinalists;
     if (nextEvent !== undefined) settings.event = nextEvent;
 
     if (registrationMode !== undefined) {

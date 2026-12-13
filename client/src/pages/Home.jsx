@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { homePathFor, useAuth } from '../context/AuthContext.jsx';
 import useEventSettings from '../hooks/useEventSettings.js';
 import { eventContent } from '../data/eventContent.js';
-import { eventEnd, getAgenda, hasSponsors, resolveEventText } from '../utils/eventAgenda.js';
+import { eventEnd, getAgenda, hasFinalists, hasSponsors, resolveEventText } from '../utils/eventAgenda.js';
 import { formatColomboDateRange } from '../utils/dates.js';
 import Agenda from '../components/event/Agenda.jsx';
 import Countdown from '../components/event/Countdown.jsx';
@@ -123,6 +123,25 @@ export default function Home() {
     <section id="timeline" className="home-timeline home-section home-wrap"><header className="home-center" data-reveal><p className="home-eyebrow">EVERY STEP IS PART OF THE STORY</p><h2>The <span className="home-outline">roadmap.</span></h2><p className="home-muted">From your first hello to the final showcase. All times are Sri Lanka time.</p></header><div className="home-clock" data-reveal><Countdown settings={settings} status={status} /></div><Agenda settings={settings} status={status} /></section>
 
     <section id="prizes" className="home-prizes home-section home-wrap"><p className="home-eyebrow" data-reveal>GOOD IDEAS DESERVE THE SPOTLIGHT</p><h2 data-reveal>Build for the love.<br /><span className="home-outline">Play for the podium.</span></h2><div className="prize-total" data-reveal><span className="prize-currency">LKR</span> <PrizeCounter total={prizeTotal} /><p>Total cash prize pool</p></div><ol className="home-podium" data-reveal>{eventContent.prizes.map((prize, i) => <li key={prize.place} className={`podium-tile podium-${prize.color || (i === 0 ? 'gold' : i === 1 ? 'silver' : 'bronze')}`}><span className="podium-rank">0{i + 1}</span><span className="podium-place">{prize.place}</span><h3 className="podium-amount">{prize.amount}</h3><p className="podium-perks">{prize.perks.join(' · ')}</p></li>)}</ol></section>
+
+    {hasFinalists(settings) && (
+      <section id="finalists" className="home-finalists home-section home-wrap">
+        <header className="home-center" data-reveal>
+          <p className="home-eyebrow">TOP SIX · PHASE 2 SHOWCASE</p>
+          <h2>The <span className="home-outline">finalists.</span></h2>
+          <p className="home-muted">Six teams advancing to the grand finale and interactive expo.</p>
+        </header>
+        <ul className="home-finalist-grid">
+          {settings.finalists.map((finalist) => (
+            <li key={finalist.id} className="finalist-card" data-reveal>
+              <h3>{finalist.teamName}</h3>
+              <p className="finalist-university">{finalist.university}</p>
+              {finalist.projectTitle && <p className="finalist-project">{finalist.projectTitle}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
 
     <Rules />
 
