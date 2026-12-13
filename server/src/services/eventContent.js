@@ -74,6 +74,26 @@ export function validateSponsors(input) {
   });
 }
 
+export function validateFinalists(input) {
+  if (!Array.isArray(input) || input.length > 6) throw httpError(400, 'INVALID_CONTENT', 'At most 6 finale teams are supported.');
+  const ids = new Set();
+  return input.map((finalist, order) => {
+    if (!finalist || typeof finalist !== 'object') throw httpError(400, 'INVALID_CONTENT', 'Invalid finalist entry.');
+    const id = text(finalist.id, 'Finalist ID', 80, true);
+    if (ids.has(id)) throw httpError(400, 'INVALID_CONTENT', 'Finalist IDs must be unique.');
+    ids.add(id);
+    if (typeof finalist.published !== 'boolean') throw httpError(400, 'INVALID_CONTENT', 'Choose whether each finalist is published.');
+    return {
+      id,
+      teamName: text(finalist.teamName, 'Team name', 120, true),
+      university: text(finalist.university, 'University', 160, true),
+      projectTitle: text(finalist.projectTitle, 'Project title', 160),
+      published: finalist.published,
+      order,
+    };
+  });
+}
+
 export function validateEvent(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw httpError(400, 'INVALID_CONTENT', 'Event details must be an object.');
   return { name: text(input.name, 'Event name', 100, true), venue: text(input.venue, 'Venue', 200, true) };

@@ -14,6 +14,7 @@ import TeamsPage from '../pages/admin/TeamsPage.jsx';
 import PaymentsPage from '../pages/admin/PaymentsPage.jsx';
 import SubmissionsPage from '../pages/admin/SubmissionsPage.jsx';
 import SponsorsPage from '../pages/admin/SponsorsPage.jsx';
+import FinalistsPage from '../pages/admin/FinalistsPage.jsx';
 
 const team = (page) => <RequireAuth role="team">{page}</RequireAuth>;
 const admin = (page) => <RequireAuth role="admin">{page}</RequireAuth>;
@@ -28,5 +29,6 @@ export const router = createBrowserRouter([{ path: '/', element: <App />, childr
   { path: 'admin/payments', element: admin(<PaymentsPage />) },
   { path: 'admin/submissions', element: admin(<SubmissionsPage />) },
   { path: 'admin/sponsors', element: admin(<SponsorsPage />) },
+  { path: 'admin/finalists', element: admin(<FinalistsPage />) },
   { path: '*', element: <p>Page not found.</p> },
 ]}]);

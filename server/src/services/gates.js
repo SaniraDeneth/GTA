@@ -105,6 +105,10 @@ export async function getEffectiveSettings(now = new Date()) {
       id: sponsor.id, name: sponsor.name, category: sponsor.category,
       logoUrl: sponsor.logoUrl, websiteUrl: sponsor.websiteUrl, order: sponsor.order,
     })).sort((a, b) => a.order - b.order),
+    finalists: (settings.finalists || []).filter(finalist => finalist.published).map(finalist => ({
+      id: finalist.id, teamName: finalist.teamName, university: finalist.university,
+      projectTitle: finalist.projectTitle, order: finalist.order,
+    })).sort((a, b) => a.order - b.order),
     event: settings.event,
     teamSize: { min: env.teamMinSize, max: env.teamMaxSize },
     registrationMode: settings.registrationMode,

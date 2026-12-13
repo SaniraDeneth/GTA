@@ -60,6 +60,7 @@ export default function AdminNav({ activeTab = 'overview', badgeCounts = null })
 
   const navItems = [
     { to: '/admin/sponsors', label: 'Sponsors', icon: <span aria-hidden="true">◇</span> },
+    { to: '/admin/finalists', label: 'Finalists', icon: <span aria-hidden="true">★</span> },
     {
       to: '/admin',
       label: 'Overview',
