@@ -134,7 +134,7 @@ export const competitorGuidelines = {
       number: '07',
       title: 'Phase 1 — Development and Initial Evaluation',
       intro:
-        'The development period is 10 days. Phase 1 is a submission-based evaluation worth 100 points. There is no physical presentation or live demonstration in Phase 1. Judges review the uploaded playable game, pre-recorded gameplay video, project files and supporting documentation. The top 5 teams qualify for Phase 2.',
+        'The development period is 10 days. Phase 1 is a submission-based evaluation worth 100 points. There is no physical presentation or live demonstration in Phase 1. Judges review the uploaded playable game, pre-recorded gameplay video, project files and supporting documentation. The top 6 teams qualify for Phase 2.',
       subsections: [
         {
           title: 'Phase 1 — Required Google Drive Submission',
@@ -226,7 +226,7 @@ export const competitorGuidelines = {
       number: '08',
       title: 'Phase 2 — Final Evaluation',
       intro:
-        'The top 5 teams selected in Phase 1 advance to the final day. Each finalist team receives 30 minutes for an in-person evaluation.',
+        'The top 6 teams selected in Phase 1 advance to the final day. Each finalist team receives 30 minutes for an in-person evaluation.',
       table: {
         headers: ['Final-Day Activity', 'Duration'],
         rows: [
@@ -246,7 +246,7 @@ export const competitorGuidelines = {
         'The 5-minute recording must show gameplay from the submitted build, not an unrelated concept or mock-up.',
         'Ensure the packaged game, supporting document and complete project are accessible in the linked folder.',
         'Teams are responsible for validating the Drive link permissions and the integrity of all uploaded files.',
-        'Phase 2 live presentation and Q&A apply only to the five qualified teams.',
+        'Phase 2 live presentation and Q&A apply only to the six qualified teams.',
       ],
     },
     {
