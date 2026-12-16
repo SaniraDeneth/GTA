@@ -77,7 +77,7 @@ Teams may use their own assets, and the official organizer-provided assets are m
 
 ## 07 / Phase 1 — Development and Initial Evaluation
 
-The development period is 10 days. Phase 1 is a submission-based evaluation worth 100 points. There is no physical presentation or live demonstration in Phase 1. Judges review the uploaded playable game, pre-recorded gameplay video, project files and supporting documentation. The top 5 teams qualify for Phase 2.
+The development period is 10 days. Phase 1 is a submission-based evaluation worth 100 points. There is no physical presentation or live demonstration in Phase 1. Judges review the uploaded playable game, pre-recorded gameplay video, project files and supporting documentation. The top 6 teams qualify for Phase 2.
 
 ### Phase 1 — Required Google Drive Submission
 
@@ -135,7 +135,7 @@ Each team must upload all items below to a Google Drive folder and share the fol
 
 ## 08 / Phase 2 — Final Evaluation
 
-The top 5 teams selected in Phase 1 advance to the final day. Each finalist team receives 30 minutes for an in-person evaluation.
+The top 6 teams selected in Phase 1 advance to the final day. Each finalist team receives 30 minutes for an in-person evaluation.
 
 | Final-Day Activity | Duration |
 |---|---|
@@ -151,7 +151,7 @@ The judging panel will determine the final rankings following Phase 2.
 - The 5-minute recording must show gameplay from the submitted build, not an unrelated concept or mock-up.
 - Ensure the packaged game, supporting document and complete project are accessible in the linked folder.
 - Teams are responsible for validating the Drive link permissions and the integrity of all uploaded files.
-- Phase 2 live presentation and Q&A apply only to the five qualified teams.
+- Phase 2 live presentation and Q&A apply only to the six qualified teams.
 
 ## 10 / Development Guidance
 
